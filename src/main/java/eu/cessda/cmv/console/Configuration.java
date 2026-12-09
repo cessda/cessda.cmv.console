@@ -19,6 +19,7 @@ import java.nio.file.Path;
 
 public record Configuration(
     Path rootDirectory,
-    Path destinationDirectory
+    Path destinationDirectory,
+    Path reportDirectory
 ) {
 }

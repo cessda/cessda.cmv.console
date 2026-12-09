@@ -27,6 +27,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 import static eu.cessda.cmv.console.Validator.REPO_NAME;
 
@@ -37,19 +38,17 @@ class DirectoryWalker {
     private static final Path PIPELINE_FILE_NAME = Path.of("pipeline.json");
 
     private final ObjectMapper objectMapper;
-    private final Validator validator;
 
-    private DirectoryWalker(ObjectMapper objectMapper, Validator validator) {
+    private DirectoryWalker(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
-        this.validator = validator;
     }
 
-    static List<CompletableFuture<Void>> walkDirectory(Path directory, ObjectMapper objectMapper, Validator validator) throws IOException {
-        var walker = new DirectoryWalker(objectMapper, validator);
-        return walker.walkDirectory(directory);
+    static List<CompletableFuture<Void>> walkDirectory(Path directory, ObjectMapper objectMapper, BiConsumer<Path, Repository> validator) throws IOException {
+        var walker = new DirectoryWalker(objectMapper);
+        return walker.walkDirectory(directory, validator);
     }
 
-    private List<CompletableFuture<Void>> walkDirectory(Path directory) throws IOException {
+    private List<CompletableFuture<Void>> walkDirectory(Path directory, BiConsumer<Path, Repository> validator) throws IOException {
         var validationOperations = new ArrayList<CompletableFuture<Void>>();
 
         try (var directoryStream = Files.newDirectoryStream(directory)) {
@@ -58,13 +57,13 @@ class DirectoryWalker {
                 if (Files.isDirectory(entry)) {
 
                     // Recurse, search the directory
-                    var recursedValidationOperations = walkDirectory(entry);
+                    var recursedValidationOperations = walkDirectory(entry, validator);
                     validationOperations.addAll(recursedValidationOperations);
 
                 } else if (entry.getFileName().equals(PIPELINE_FILE_NAME)) {
 
                     // Start a validation
-                    parseRepositoryConfiguration(entry);
+                    validationOperations.add(parseRepositoryConfiguration(entry, validator));
 
                 }
             }
@@ -75,16 +74,17 @@ class DirectoryWalker {
         return validationOperations;
     }
 
-    private void parseRepositoryConfiguration(Path entry) {
+    private CompletableFuture<Void> parseRepositoryConfiguration(Path entry, BiConsumer<Path, Repository> validator) {
         // Parse the repository information and start a validation
         try (var inputStream = Files.newInputStream(entry)) {
             var repository = objectMapper.readValue(inputStream, Repository.class);
             try (var _ = MDC.putCloseable(REPO_NAME, repository.code())) {
-                validator.validateRepository(entry.getParent(), repository);
+                return CompletableFuture.runAsync(() -> validator.accept(entry.getParent(), repository));
             }
         } catch (IOException e) {
             // Failed to start validation, log
             log.error("Couldn't load pipeline configuration at {}: {}", entry, e.toString());
+            return CompletableFuture.completedFuture(null);
         }
     }
 }

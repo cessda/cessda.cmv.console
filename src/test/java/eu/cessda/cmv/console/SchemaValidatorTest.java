@@ -34,7 +34,7 @@ class SchemaValidatorTest {
 
         // There should be no schema violations.
         assertNotNull(result.document());
-        assertNull(Validator.extractURL(result.document()));
+        assertNull(XMLUtils.extractURL(result.document()));
         assertTrue(result.schemaViolations().isEmpty());
     }
 
@@ -47,7 +47,7 @@ class SchemaValidatorTest {
 
         // There should be no schema violations.
         assertNotNull(result.document());
-        assertEquals(URI.create("https://oai.ukdataservice.ac.uk:8443/oai/provider"), Validator.extractURL(result.document()));
+        assertEquals(URI.create("https://oai.ukdataservice.ac.uk:8443/oai/provider"), XMLUtils.extractURL(result.document()));
         assertTrue(result.schemaViolations().isEmpty());
     }
 
