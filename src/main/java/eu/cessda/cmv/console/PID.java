@@ -15,12 +15,34 @@
  */
 package eu.cessda.cmv.console;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.EnumSet;
 import java.util.Set;
 
 record PID(String agency, String uri, Set<State> state) {
+    /**
+     * PID states that must all be present for the PID to be valid.
+     */
+    private static final EnumSet<PID.State> PID_STATES = EnumSet.allOf(PID.State.class);
+
     enum State {
         AGENCY_PRESENT,
         AGENCY_ALLOWED_VALUE,
         VALID_URI
+    }
+
+    @JsonInclude
+    boolean isValid() {
+        return state.containsAll(PID_STATES);
+    }
+
+    @Override
+    public String toString() {
+        if (state.containsAll(PID_STATES)) {
+            return "PID{valid='true'," + "agency='" + agency + '\'' + ", uri='" + uri + '\'' + ", state=" + state + '}';
+        } else {
+            return "PID{valid='false'," + "agency='" + agency + '\'' + ", uri='" + uri + '\'' + ", state=" + state + '}';
+        }
     }
 }

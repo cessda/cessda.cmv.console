@@ -25,6 +25,7 @@ import java.util.List;
 import static eu.cessda.cmv.console.PIDValidationResult.EMPTY_PID_REPORT;
 
 record ValidationResults(
+    String identifier,
     State state,
     URI documentURL,
     List<SAXParseException> schemaViolations,
@@ -34,6 +35,6 @@ record ValidationResults(
     static final ValidationReport EMPTY_VALIDATION_REPORT = new ValidationReport();
 
     ValidationResults(State state, URI documentURL) {
-        this(state, documentURL, Collections.emptyList(), EMPTY_PID_REPORT, EMPTY_VALIDATION_REPORT);
+        this(documentURL.toString(), state, documentURL, Collections.emptyList(), EMPTY_PID_REPORT, EMPTY_VALIDATION_REPORT);
     }
 }
