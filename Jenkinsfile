@@ -39,7 +39,7 @@ pipeline {
                 stage('Build Project') {
                     steps {
                         withMaven {
-                            sh "./mvnw clean verify -DbuildNumber=${env.BUILD_NUMBER}"
+                            sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw clean verify -DbuildNumber=${env.BUILD_NUMBER}'
                         }
                     }
                 }
@@ -52,7 +52,7 @@ pipeline {
                     steps {
                         withSonarQubeEnv('cessda-sonar') {
                             withMaven {
-                                sh "./mvnw sonar:sonar -DbuildNumber=${env.BUILD_NUMBER}"
+                                sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw sonar:sonar -DbuildNumber=${env.BUILD_NUMBER}'
                             }
                         }
 						timeout(time: 1, unit: 'HOURS') {
@@ -67,7 +67,7 @@ pipeline {
             steps {
                 sh "gcloud auth configure-docker ${ARTIFACT_REGISTRY_HOST}"
                 withMaven {
-                    sh "./mvnw jib:build -Dimage=${imageTag}"
+                    sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw jib:build -Dimage=${imageTag}'
                 }
                 sh "gcloud artifacts docker tags add ${imageTag} ${DOCKER_ARTIFACT_REGISTRY}/${productName}-${componentName}:${env.BRANCH_NAME}-latest"
             }
