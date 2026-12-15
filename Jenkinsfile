@@ -15,8 +15,8 @@
 pipeline {
 
 	environment {
-		productName = "cdc"
-		componentName = "validator"
+		productName = 'cdc'
+		componentName = 'validator'
 		imageTag = "${DOCKER_ARTIFACT_REGISTRY}/${productName}-${componentName}:${env.BRANCH_NAME.replaceAll('[^a-z0-9\\\\.\\\\_\\\\-]', '-')}-${env.BUILD_NUMBER}"
 	}
 
@@ -39,7 +39,7 @@ pipeline {
                 stage('Build Project') {
                     steps {
                         withMaven {
-                            sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw clean verify -DbuildNumber=${env.BUILD_NUMBER}'
+                            sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw clean verify -DbuildNumber=${BUILD_NUMBER}'
                         }
                     }
                 }
@@ -52,7 +52,7 @@ pipeline {
                     steps {
                         withSonarQubeEnv('cessda-sonar') {
                             withMaven {
-                                sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw sonar:sonar -DbuildNumber=${env.BUILD_NUMBER}'
+                                sh 'export MAVEN_ARGS=${MAVEN_CONFIG} && ./mvnw sonar:sonar -DbuildNumber=${BUILD_NUMBER}'
                             }
                         }
 						timeout(time: 1, unit: 'HOURS') {
