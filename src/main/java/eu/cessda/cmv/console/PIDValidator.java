@@ -30,7 +30,6 @@ class PIDValidator {
     private static final Logger log = LoggerFactory.getLogger(PIDValidator.class);
 
     private static final Set<String> ALLOWED_AGENCY_VALUES = Set.of("ark", "doi", "handle", "urn");
-    private static final EnumSet<PID.State> PID_STATES = EnumSet.allOf(PID.State.class);
 
     private final ThreadLocal<XPath> xpathThreadLocal = ThreadLocal.withInitial(() -> XPathFactory.newInstance().newXPath());
     private final ThreadLocal<Map<String, XPathExpression>> xpathExpressionMapThreadLocal = ThreadLocal.withInitial(HashMap::new);
@@ -98,7 +97,7 @@ class PIDValidator {
             var pid = new PID(pidElement.agency(), pidElement.uri(), state);
 
             // If all states are present, then the PID is valid
-            if (state.containsAll(PID_STATES)) {
+            if (pid.isValid()) {
                 validPIDList.add(pid);
                 validPids = true;
             } else {

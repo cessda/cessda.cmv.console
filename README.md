@@ -47,15 +47,17 @@ Several frameworks are used in this application.
 | [logstash-logback-encoder](https://github.com/logstash/logstash-logback-encoder/) | JSON Encoder for Logback                  |
 | [Apache Commons IO](https://commons.apache.org/proper/commons-io/)                | Library of utilities for IO functionality |
 
-## Configuration
+## Running
 
-The validator is configured using [`configuration.yaml`](src/main/resources/configuration.yaml).
+The validator takes 1 argument, the directory to validate, and 2 optional parameters.
 
-```yaml
-rootDirectory:
-repositories:
-  - code: UKDS # Friendly name of the repository.
-    directory: UKDS/ # Base directory to search for metadata.
-    profile: file://validation-profile.xml # URL to the validation profile.
-    validationGate: BASIC # The validation gate to use. Acceptable values are BASIC, BASICPLUS, STANDARD, EXTENDED and STRICT.
-```
+1. `--destination` - the destination to copy valid records
+2. `--report-directory` - the directory to create CSV reports
+
+The validator searches the validation directory for repository definitions stored in `pipeline.json` files. When found, the validator parses these files and loads the repository configuration stored in them. The validator validates all XMLs in the same directory as the `pipeline.json` using the configured profile.
+
+If `--destination` is set, any valid files are copied to the set directory keeping the folder structure intact. The `pipeline.json` file is copied as well.
+
+If `--report-directory` is set, CSV reports are saved to the set directory. For each repository an overall CSV is created and an individual report is created for each record that issues were found in.
+
+The validator supports the CESSDA pipeline metadata model, specified at <https://github.com/cessda/cessda.cdc.versions/blob/main/DEVELOPER_DOCUMENTATION.md#pipeline-metadata-model>
